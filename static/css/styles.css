@@ -1,0 +1,352 @@
+/* Minimal project-wide styles to complement Bootstrap & Tailwind utilities */
+:root {
+  --brand-blue: #2563eb;
+  --brand-light: #0ea5e9;
+  --gold: #f6c84c;
+}
+
+/* Dark theme variables when .dark class present on documentElement */
+:root.dark {
+  --bg: #0b1220;
+  --card: #0f1724;
+  --muted: #9aa5b1;
+  --text: #e6eef6;
+  --brand-blue: #3b82f6;
+}
+
+.dark body {
+  background: var(--bg) !important;
+  color: var(--text);
+}
+.dark .bg-white {
+  background: var(--card) !important;
+  color: var(--text) !important;
+}
+.dark .text-muted {
+  color: var(--muted) !important;
+}
+.dark .card {
+  background: var(--card) !important;
+}
+
+/* translucent panel used for forms */
+.bg-translucent {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(6px);
+}
+.dark .bg-translucent {
+  background: rgba(7, 12, 18, 0.44);
+}
+
+body {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial;
+}
+
+.btn-gradient {
+  background: linear-gradient(90deg, var(--brand-blue), var(--brand-light));
+  color: #fff;
+  border: none;
+}
+
+.card-hover {
+  border-radius: 12px;
+}
+
+.card-container .btn-outline-primary {
+  border-radius: 8px;
+}
+.card-container .btn-primary {
+  border-radius: 8px;
+}
+.card-container .btn {
+  font-weight: 600;
+}
+
+.hero-gradient {
+  padding: 48px 0;
+}
+
+.hero-gradient {
+  background-blend-mode: overlay;
+}
+
+.star-gold {
+  color: var(--gold);
+}
+
+.quick-view {
+  opacity: 0.95;
+}
+
+/* make images crisp */
+img {
+  image-rendering: -webkit-optimize-contrast;
+}
+
+/* ensure quick view button visible on smaller screens */
+.quick-view {
+  display: block;
+  opacity: 0.95;
+  position: absolute;
+  right: 12px;
+  top: 12px;
+}
+
+/* Empty CTA box */
+.empty-cta .border {
+  border-style: dashed;
+}
+
+@media (max-width: 576px) {
+  #cart-badge {
+    font-size: 11px;
+  }
+  /* show nav toggler and stack nav items for mobile */
+  .navbar .nav-link {
+    display: block !important;
+    padding: 0.4rem 0;
+  }
+}
+
+/* make sure header is above other content */
+/* Ensure header stays on top of page content; bump above modals/backdrops if necessary */
+/* Keep the header fixed (Bootstrap provides position:fixed) but ensure it's on top */
+header.fixed-top {
+  z-index: 2000;
+}
+
+/* Prevent hero and other top-level panels from overlapping the fixed header.
+  Any element that wants to be visually below the header should have z-index less than header. */
+.hero-gradient,
+.card-container,
+.card,
+.bg-white,
+.bg-translucent {
+  z-index: 1;
+  position: relative;
+}
+
+/* Sticky side panels (product detail, cart sidebar) should be placed under header */
+.sticky-top {
+  z-index: 1 !important;
+}
+
+/* Checkout specific tweaks */
+.card.bg-translucent {
+  border-radius: 12px;
+}
+.form-control:focus {
+  box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, 0.12);
+}
+.card .h4,
+.card .h5 {
+  color: var(--brand-blue);
+}
+
+/* Hide wishlist badge when zero */
+#wishlist-count.d-none,
+#cart-badge.d-none {
+  display: none !important;
+}
+
+/* Force navbar links to be visible and readable across themes */
+.navbar .nav-link {
+  display: inline-block !important;
+  color: var(--brand-blue) !important;
+  font-weight: 600;
+  padding: 0.45rem 0.6rem !important;
+}
+.navbar .nav-link:hover,
+.navbar .nav-link:focus {
+  color: #0b66d0 !important;
+  text-decoration: none !important;
+}
+
+/* Ensure label text next to icons is visible on large screens */
+@media (min-width: 992px) {
+  .navbar .d-none.d-lg-inline {
+    display: inline !important;
+  }
+}
+
+/* Safe fallback for toggler when icon font fails */
+.navbar-toggler {
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+.navbar-toggler .navbar-toggler-icon {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-radius: 4px;
+}
+
+/* Hard guarantees in case of conflicting CSS or theme */
+header.fixed-top {
+  background: #ffffff !important;
+}
+.navbar {
+  background: transparent !important;
+}
+.navbar .nav-link {
+  color: #0b66d0 !important;
+}
+.navbar .nav-link .bi {
+  font-size: 1.05em;
+  vertical-align: middle;
+}
+.navbar .badge {
+  font-size: 0.75rem;
+}
+
+/* Secondary quick-links bar under navbar */
+.secondary-links-bar {
+  background: #ffffff;
+}
+.secondary-links-bar a {
+  font-weight: 600;
+  color: var(--brand-blue);
+}
+
+/* Compact site footer */
+.site-footer {
+  padding-top: 0.6rem !important;
+  padding-bottom: 0.8rem !important;
+}
+.site-footer h6 {
+  font-weight: 700;
+}
+.site-footer p {
+  margin-bottom: 0;
+}
+.site-footer a {
+  color: var(--brand-blue);
+  font-weight: 600;
+}
+
+/* Inline quick-links next to brand (desktop) */
+
+.quick-links-inline {
+  display: flex;
+  gap: 3.2rem;
+  align-items: center;
+  justify-content: flex-start;
+  margin-left: 3rem !important;
+}
+.quick-links-inline a {
+  color: var(--brand-blue);
+  font-weight: 600;
+  padding: 0.45rem 0.9rem;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+  border-radius: 6px;
+}
+.quick-links-inline a:hover {
+  text-decoration: underline;
+}
+
+/* Global subtle background image for all pages */
+body {
+  background-image: url("https://picsum.photos/seed/bg/1600/900");
+  background-attachment: fixed;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+/* Wishlist heart and profile icon styles */
+.nav-heart i {
+  font-size: 1.15rem;
+  color: var(--brand-blue);
+  transition: color 0.12s ease, transform 0.12s ease;
+}
+.nav-heart:hover i,
+.nav-heart.active i {
+  color: #e63946;
+  transform: scale(1.06);
+}
+.nav-profile i {
+  font-size: 1.2rem;
+  color: var(--brand-blue);
+}
+
+/* small inline search used on md+ screens */
+.quick-search-form {
+  display: flex;
+  align-items: center;
+}
+.quick-search-form .form-control {
+  width: 200px;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+}
+.quick-search-form .btn {
+  padding: 0.28rem 0.6rem;
+  border-radius: 6px;
+}
+
+/* dark mode adjustments for the quick search */
+.dark .quick-search-form .form-control {
+  background: #1b2430;
+  border-color: #2b3946;
+  color: var(--text);
+}
+.dark .quick-search-form .form-control::placeholder {
+  color: #9aa5b1;
+}
+.dark .quick-search-form .btn {
+  background-color: var(--brand-blue);
+  border-color: var(--brand-blue);
+  color: #fff;
+}
+
+/* Register page hero tweaks */
+.register-hero {
+  padding: 48px 0;
+}
+.register-hero .bg-translucent {
+  background: rgba(255, 255, 255, 0.88);
+}
+.register-hero .alert {
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 991px) {
+  .quick-links-inline {
+    margin-left: 0.5rem !important;
+    gap: 1.1rem;
+  }
+  .quick-search-form .form-control {
+    width: 140px;
+  }
+}
+
+/* Use flex gap to space quick links evenly (fallback) */
+@supports (gap: 1rem) {
+  .quick-links-inline {
+    gap: 2rem;
+  }
+}
+
+/* Dark mode adjustments for navbar and footer */
+.dark header.fixed-top {
+  background: var(--card) !important;
+}
+.dark .navbar .nav-link,
+.dark .quick-links-inline a,
+.dark .site-footer a {
+  color: var(--text) !important;
+}
+.dark .site-footer {
+  background: var(--card) !important;
+}
+
+/* Make navbar background darker in dark mode and quick-links stand out */
+.dark header.fixed-top {
+  background: linear-gradient(
+    180deg,
+    rgba(10, 14, 20, 0.95),
+    rgba(10, 14, 20, 0.85)
+  ) !important;
+}
+.dark .quick-links-inline a {
+  color: var(--text) !important;
+  opacity: 0.95;
+}

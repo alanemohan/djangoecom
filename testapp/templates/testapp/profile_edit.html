@@ -1,0 +1,71 @@
+{% extends 'testapp/base.html' %}
+{% block title %}Edit profile{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2>Edit profile</h2>
+
+  <form method="post">
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <label class="form-label">First name</label>
+      <input type="text" name="first_name" value="{{ form.first_name.value }}" class="form-control">
+      {% for error in form.first_name.errors %}
+      <div class="text-danger small">{{ error }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Last name</label>
+      <input type="text" name="last_name" value="{{ form.last_name.value }}" class="form-control">
+      {% for error in form.last_name.errors %}
+      <div class="text-danger small">{{ error }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Email</label>
+      <input type="email" name="email" value="{{ form.email.value }}" class="form-control">
+      {% for error in form.email.errors %}
+      <div class="text-danger small">{{ error }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Phone</label>
+      <input type="text" name="phone" value="{{ form.phone.value }}" class="form-control">
+      {% for error in form.phone.errors %}
+      <div class="text-danger small">{{ error }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Address</label>
+      <textarea name="address" class="form-control">{{ form.address.value }}</textarea>
+      {% for error in form.address.errors %}
+      <div class="text-danger small">{{ error }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">City</label>
+      <input type="text" name="city" value="{{ form.city.value }}" class="form-control">
+      {% for error in form.city.errors %}
+      <div class="text-danger small">{{ error }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Postal code</label>
+      <input type="text" name="postal_code" value="{{ form.postal_code.value }}" class="form-control">
+      {% for error in form.postal_code.errors %}
+      <div class="text-danger small">{{ error }}</div>
+      {% endfor %}
+    </div>
+
+    <button class="btn btn-primary">Save</button>
+  </form>
+
+</div>
+{% endblock %}

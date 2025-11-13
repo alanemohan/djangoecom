@@ -1,0 +1,201 @@
+{% extends 'testapp/base.html' %}
+
+{% block title %}{{ category.name }} - MyStore{% endblock %}
+
+{% block content %}
+<div class="py-4">
+  <h1>Category: {{ category.name }}</h1>
+
+  {% if category.description %}
+  <p class="text-muted">{{ category.description }}</p>
+  {% endif %}
+
+  <div class="row g-4 mt-3">
+    {% for product in products %}
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card h-100 card-container">
+
+        <!-- PRODUCT IMAGE -->
+        <div
+          class="card-img-top d-flex align-items-center justify-content-center position-relative product-image-upload"
+          style="
+            height: 180px;
+            background-color: #f1f3f5;
+            background-size: cover;
+            background-position: center;
+            {% if product.main_image %}
+              background-image: url({{ product.main_image.url }});
+            {% endif %}
+          "
+          data-product-id="{{ product.id }}"
+        >
+
+          <!-- PLUS ICON -->
+          <button
+            type="button"
+            class="btn btn-light rounded-circle border upload-plus"
+            title="Upload image"
+            style="
+              position: absolute;
+              z-index: 10;
+              opacity: 0.8;
+              transition: opacity 0.3s ease;
+            "
+          >
+            <i class="bi bi-plus-lg fs-3"></i>
+          </button>
+
+          <!-- STATUS BADGE -->
+          <div
+            class="upload-status position-absolute"
+            style="bottom: 8px; right: 8px; display: none; z-index: 11"
+          >
+            <span class="badge bg-success">Saved</span>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <h6>{{ product.name }}</h6>
+          <div class="fw-bold text-primary">₹{{ product.price }}</div>
+
+          <a
+            href="{{ product.get_absolute_url }}"
+            class="btn btn-sm btn-outline-secondary mt-2"
+          >
+            View
+          </a>
+        </div>
+
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- PAGINATION -->
+  <div class="mt-4">
+    {% if page_obj %}
+    <nav aria-label="Page navigation">
+      <ul class="pagination justify-content-center">
+
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+            Previous
+          </a>
+        </li>
+        {% endif %}
+
+        <li class="page-item active">
+          <span class="page-link">{{ page_obj.number }}</span>
+        </li>
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+            Next
+          </a>
+        </li>
+        {% endif %}
+
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+
+<!-- REQUIRED HIDDEN FILE INPUT (IMPORTANT!) -->
+<input type="file" id="product-image-uploader" accept="image/*" style="display:none">
+
+<style>
+  .product-image-upload {
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .product-image-upload .upload-plus {
+    background-color: rgba(255, 255, 255, 0.8) !important;
+    opacity: 0.7;
+    transition: all 0.3s ease;
+  }
+
+  .product-image-upload:hover .upload-plus {
+    opacity: 1;
+    transform: scale(1.1);
+    background-color: rgba(255, 255, 255, 0.95) !important;
+  }
+</style>
+
+<script>
+(function () {
+  const uploadUrl = "{% url 'testapp:product_upload_image' %}";
+  const fileInput = document.getElementById("product-image-uploader");
+  let activeContainer = null;
+
+  // User clicked + button
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest(".upload-plus");
+    if (!btn) return;
+
+    e.preventDefault();
+    const container = btn.closest(".product-image-upload");
+    if (!container) return;
+
+    activeContainer = container;
+    fileInput.value = null;
+    fileInput.click();
+  });
+
+  // File selected
+  fileInput.addEventListener("change", async function () {
+    const file = fileInput.files?.[0];
+    if (!file || !activeContainer) return;
+
+    const productId = activeContainer.dataset.productId;
+
+    const formData = new FormData();
+    formData.append("product_id", productId);
+    formData.append("image", file);
+    formData.append("replace", "1");
+
+    const status = activeContainer.querySelector(".upload-status");
+
+    if (status) {
+      status.style.display = "inline-block";
+      status.innerHTML =
+        '<span class="badge bg-warning text-dark">Uploading...</span>';
+    }
+
+    try {
+      const resp = await fetch(uploadUrl, {
+        method: "POST",
+        body: formData,
+        headers: { "X-CSRFToken": getCookie("csrftoken") },
+        credentials: "same-origin",
+      });
+
+      const data = await resp.json();
+
+      if (data.success && data.image_url) {
+        activeContainer.style.backgroundImage = `url(${data.image_url})`;
+
+        if (status)
+          status.innerHTML = '<span class="badge bg-success">Saved</span>';
+
+        setTimeout(() => status && (status.style.display = "none"), 2000);
+      }
+    } catch (err) {
+      console.error("Upload failed:", err);
+      if (status)
+        status.innerHTML = '<span class="badge bg-danger">Failed</span>';
+    }
+
+    setTimeout(() => (activeContainer = null), 1500);
+  });
+})();
+</script>
+
+{% endblock %}

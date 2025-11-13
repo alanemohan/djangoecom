@@ -1,0 +1,237 @@
+{% extends 'testapp/base.html' %}
+
+{% block title %}Your Wishlist - MyStore{% endblock %}
+
+{% block content %}
+<div class="py-5">
+  <div class="row">
+    <div class="col-lg-8">
+      <h2>Your wishlist</h2>
+      <p class="text-muted">
+        Items you've saved for later. Add to cart when you're ready.
+      </p>
+
+      {% if user.is_authenticated and user.wishlist.products.all %}
+      <div class="row g-3">
+        {% for p in user.wishlist.products.all %}
+        <div class="col-12 col-md-6">
+          <div class="card h-100">
+            <div class="row g-0 align-items-center">
+              <div class="col-4 position-relative">
+                <div
+                  class="position-relative d-flex align-items-center justify-content-center product-image-upload-wishlist"
+                  style="
+                    height: 100%;
+                    min-height: 150px;
+                    background-color: #f1f3f5;
+                    background-size: cover;
+                    background-position: center;
+                  "
+                  data-product-id="{{ p.id }}"
+                  data-image-url="{% if p.main_image %}{{ p.main_image.url }}{% else %}https://picsum.photos/seed/product{{ p.id }}/300/220{% endif %}"
+                >
+                  <!-- PLUS ICON OVERLAY -->
+                  <button
+                    type="button"
+                    class="btn btn-light rounded-circle border upload-plus-wishlist"
+                    title="Upload image"
+                    style="
+                      position: absolute;
+                      z-index: 10;
+                      opacity: 0.8;
+                      transition: opacity 0.3s ease;
+                    "
+                  >
+                    <i class="bi bi-plus-lg fs-4"></i>
+                  </button>
+
+                  <div
+                    class="upload-status position-absolute"
+                    style="bottom: 4px; right: 4px; display: none; z-index: 11"
+                  >
+                    <span class="badge bg-success">Saved</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-8 p-3">
+                <h6 class="mb-1">{{ p.name }}</h6>
+                <div class="small text-muted mb-2">₹{{ p.price }}</div>
+
+                <div class="d-flex gap-2">
+                  <form
+                    class="js-add-to-cart"
+                    method="post"
+                    data-ajax-url="{% url 'testapp:cart_add_ajax' %}"
+                  >
+                    {% csrf_token %}
+                    <input type="hidden" name="product_id" value="{{ p.id }}" />
+                    <input type="hidden" name="quantity" value="1" />
+                    <button class="btn btn-primary btn-sm">Add to cart</button>
+                  </form>
+
+                  <a
+                    href="{{ p.get_absolute_url }}"
+                    class="btn btn-outline-secondary btn-sm"
+                  >
+                    View
+                  </a>
+
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger btn-sm js-toggle-wishlist"
+                    data-product-id="{{ p.id }}"
+                    title="Remove from wishlist"
+                  >
+                    <i class="bi bi-heart-fill text-danger"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-5">
+        <div
+          class="border rounded d-inline-flex align-items-center justify-content-center"
+          style="width: 120px; height: 120px"
+        >
+          <a
+            href="{% url 'testapp:products' %}"
+            class="text-decoration-none fs-1"
+            >+</a
+          >
+        </div>
+        <p class="text-muted mt-3">
+          Your wishlist is empty. Browse products and save your favorites.
+        </p>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+      <div class="bg-white p-3 rounded shadow-sm">
+        <h6>Wishlist tips</h6>
+        <ul class="small text-muted">
+          <li>Add items you love to review them later.</li>
+          <li>Share your wishlist with friends (coming soon).</li>
+          <li>Move items to cart when you're ready to buy.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<style>
+  .product-image-upload-wishlist {
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .product-image-upload-wishlist .upload-plus-wishlist {
+    background-color: rgba(255, 255, 255, 0.8) !important;
+    opacity: 0.7;
+    transition: all 0.3s ease;
+  }
+
+  .product-image-upload-wishlist:hover .upload-plus-wishlist {
+    opacity: 1;
+    transform: scale(1.1);
+    background-color: rgba(255, 255, 255, 0.95) !important;
+  }
+</style>
+
+<script>
+  (function () {
+    // Set background images on page load
+    document
+      .querySelectorAll(".product-image-upload-wishlist")
+      .forEach((container) => {
+        const imageUrl = container.dataset.imageUrl;
+        if (imageUrl) {
+          container.style.backgroundImage = `url(${imageUrl})`;
+        }
+      });
+
+    const uploadUrl = "{% url 'testapp:product_upload_image' %}";
+
+    let fileInput = document.getElementById("wishlist-image-uploader");
+    if (!fileInput) {
+      fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.accept = "image/*";
+      fileInput.id = "wishlist-image-uploader";
+      fileInput.style.display = "none";
+      document.body.appendChild(fileInput);
+    }
+
+    let activeContainer = null;
+
+    document.addEventListener("click", function (e) {
+      const btn = e.target.closest(".upload-plus-wishlist");
+      if (!btn) return;
+
+      e.preventDefault();
+      const container = btn.closest(".product-image-upload-wishlist");
+      if (!container) return;
+
+      activeContainer = container;
+      fileInput.value = null;
+      fileInput.click();
+    });
+
+    fileInput.addEventListener("change", async function () {
+      const file = fileInput.files?.[0];
+      if (!file || !activeContainer) return;
+
+      const productId = activeContainer.dataset.productId;
+
+      const formData = new FormData();
+      formData.append("product_id", productId);
+      formData.append("image", file);
+      formData.append("replace", "1");
+
+      const status = activeContainer.querySelector(".upload-status");
+
+      if (status) {
+        status.style.display = "inline-block";
+        status.innerHTML =
+          '<span class="badge bg-warning text-dark">Uploading...</span>';
+      }
+
+      try {
+        const resp = await fetch(uploadUrl, {
+          method: "POST",
+          body: formData,
+          headers: { "X-CSRFToken": getCookie("csrftoken") },
+          credentials: "same-origin",
+        });
+
+        const data = await resp.json();
+        if (data.success && data.image_url) {
+          activeContainer.style.backgroundImage = `url(${data.image_url})`;
+          activeContainer.dataset.imageUrl = data.image_url;
+
+          if (status)
+            status.innerHTML = '<span class="badge bg-success">Saved</span>';
+          setTimeout(() => {
+            if (status) status.style.display = "none";
+          }, 2000);
+        }
+      } catch (err) {
+        console.error("Upload failed:", err);
+        if (status)
+          status.innerHTML = '<span class="badge bg-danger">Failed</span>';
+      }
+
+      setTimeout(() => {
+        activeContainer = null;
+      }, 1500);
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+id,slug,current_name,category,desired_name
+1,sample-product-1,Jacket 1,Jackets,Jacket 1
+2,sample-product-2,Jacket 2,Jackets,Jacket 2
+3,sample-product-3,Jacket 3,Jackets,Jacket 3
+4,sample-product-4,Pants 1,Pants,Pants 1
+5,sample-product-5,Pants 2,Pants,Pants 2
+6,sample-product-6,Pants 3,Pants,Pants 3
+7,sample-product-7,Pyjama Set 1,Pyjama,Pyjama Set 1
+8,sample-product-8,Pyjama Set 2,Pyjama,Pyjama Set 2
+9,sample-product-9,Pyjama Set 3,Pyjama,Pyjama Set 3
+10,sample-product-10,Shirt 1,Shirts,Shirt 1
+11,sample-product-11,Shirt 2,Shirts,Shirt 2
+12,sample-product-12,Shirt 3,Shirts,Shirt 3
+13,sample-product-13,Summer Collection 1,Summer,Summer Collection 1
+14,sample-product-14,Summer Collection 2,Summer,Summer Collection 2
+15,sample-product-15,Trousers 1,Trousers,Trousers 1
+16,sample-product-16,Trousers 2,Trousers,Trousers 2
+17,sample-product-17,T-Shirt 1,Tshirts,T-Shirt 1
+18,sample-product-18,T-Shirt 2,Tshirts,T-Shirt 2
+19,sample-product-19,Winter Collection 1,Winter,Winter Collection 1
+20,sample-product-20,Winter Collection 2,Winter,Winter Collection 2
+21,shirts-model-1,Shirt 4,Shirts,Shirt 4
+22,pants-model-2,Pants 4,Pants,Pants 4
+23,jackets-model-3,Jacket 4,Jackets,Jacket 4
+24,pyjama-model-4,Pyjama Set 4,Pyjama,Pyjama Set 4
+25,tshirts-model-5,T-Shirt 3,Tshirts,T-Shirt 3
+26,trousers-model-6,Trousers 3,Trousers,Trousers 3
+27,winter-model-7,Winter Collection 3,Winter,Winter Collection 3
+28,summer-model-8,Summer Collection 3,Summer,Summer Collection 3
+29,shirts-model-9,Shirt 5,Shirts,Shirt 5
+30,pants-model-10,Pants 5,Pants,Pants 5
+31,jackets-model-11,Jacket 5,Jackets,Jacket 5
+32,pyjama-model-12,Pyjama Set 5,Pyjama,Pyjama Set 5
+33,tshirts-model-13,T-Shirt 4,Tshirts,T-Shirt 4
+34,trousers-model-14,Trousers 4,Trousers,Trousers 4
+35,winter-model-15,Winter Collection 4,Winter,Winter Collection 4
+36,summer-model-16,Summer Collection 4,Summer,Summer Collection 4
+37,shirts-model-17,Shirt 6,Shirts,Shirt 6
+38,pants-model-18,Pants 6,Pants,Pants 6
+39,jackets-model-19,Jacket 6,Jackets,Jacket 6
+40,pyjama-model-20,Pyjama Set 6,Pyjama,Pyjama Set 6

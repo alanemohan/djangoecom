@@ -1,0 +1,123 @@
+{% extends 'testapp/base.html' %}
+
+{% block title %}Create Account{% endblock %}
+
+{% block content %}
+<div
+  class="row justify-content-center align-items-center py-5 register-hero"
+  style="
+    min-height: 64vh;
+    background-image: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.6),
+        rgba(255, 255, 255, 0.4)
+      ),
+      url('https://picsum.photos/seed/register/1600/900');
+    background-size: cover;
+    background-position: center;
+  "
+>
+  <div class="col-lg-6 col-md-8">
+    <div class="bg-white bg-light rounded p-4 shadow-sm">
+
+      {% if request.GET.registered %}
+      <div class="alert alert-success">
+        Account created successfully. Redirecting to login…
+      </div>
+      {% endif %}
+
+      {% if form.non_field_errors %}
+      <div class="alert alert-danger">
+        {% for err in form.non_field_errors %}
+        <div>{{ err }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <h3 class="mb-3">Create your account</h3>
+
+      <form method="post" novalidate id="registerForm">
+        {% csrf_token %}
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Username</label>
+            {{ form.username }}
+            {% for e in form.username.errors %}
+            <div class="text-danger small">{{ e }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Email</label>
+            {{ form.email }}
+            {% for e in form.email.errors %}
+            <div class="text-danger small">{{ e }}</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          {{ form.password1 }}
+          {% for e in form.password1.errors %}
+          <div class="text-danger small">{{ e }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="mb-3 position-relative">
+          <label class="form-label">Confirm password</label>
+          {{ form.password2 }}
+          {% for e in form.password2.errors %}
+          <div class="text-danger small">{{ e }}</div>
+          {% endfor %}
+
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary position-absolute"
+            style="right: 8px; top: 34px"
+            id="toggleRegPassword"
+          >
+            Show
+          </button>
+        </div>
+
+        <div class="mb-3 small text-muted">
+          Tip: Use a strong password (at least 8 characters, mix letters & numbers).
+        </div>
+
+        <button type="submit" class="btn btn-primary">Create account</button>
+
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block inline_js %}
+<script>
+  // Show/Hide confirm password
+  document.getElementById("toggleRegPassword")
+    ?.addEventListener("click", function () {
+      const p = document.getElementById("id_password2");
+      if (!p) return;
+      if (p.type === "password") {
+        p.type = "text";
+        this.textContent = "Hide";
+      } else {
+        p.type = "password";
+        this.textContent = "Show";
+      }
+    });
+
+  // Auto redirect after success
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get("registered")) {
+      setTimeout(function () {
+        window.location.href = "{% url 'testapp:login' %}";
+      }, 1200);
+    }
+  })();
+</script>
+{% endblock %}

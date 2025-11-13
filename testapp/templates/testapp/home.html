@@ -1,0 +1,199 @@
+{% extends 'testapp/base.html' %} {% block title %}Home - MyStore{% endblock %}
+{% block content %}
+
+<!-- Categories only on homepage -->
+<section>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Browse Categories</h3>
+  </div>
+
+  <div class="row g-4">
+    {% if categories %} {% for category in categories %}
+
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card card-hover overflow-hidden h-100">
+        {% with first_product=category.products.first %}
+        <div
+          class="position-relative d-flex align-items-center justify-content-center category-image-upload"
+          style="
+            height: 220px;
+            background-color: #f1f3f5;
+            background-size: cover;
+            background-position: center;
+          "
+          data-category-id="{{ category.id }}"
+          data-product-id="{% if first_product %}{{ first_product.id }}{% endif %}"
+        >
+          {% if first_product and first_product.main_image %}
+          <img
+            src="{{ first_product.main_image.url }}"
+            alt="{{ category.name }}"
+            class="card-img-top zoom-on-hover position-absolute w-100 h-100"
+            style="object-fit: cover"
+          />
+          {% else %}
+          <img
+            src="https://picsum.photos/seed/category{{ category.id }}/600/400"
+            alt="{{ category.name }}"
+            class="card-img-top zoom-on-hover position-absolute w-100 h-100"
+            style="object-fit: cover"
+          />
+          {% endif %}
+
+          <!-- PLUS ICON OVERLAY -->
+          <button
+            type="button"
+            class="btn btn-light rounded-circle border upload-plus-category"
+            title="Upload image"
+            style="
+              position: relative;
+              z-index: 10;
+              opacity: 0.8;
+              transition: opacity 0.3s ease;
+            "
+          >
+            <i class="bi bi-plus-lg fs-3"></i>
+          </button>
+
+          <div
+            class="upload-status position-absolute"
+            style="bottom: 8px; right: 8px; display: none; z-index: 11"
+          >
+            <span class="badge bg-success">Saved</span>
+          </div>
+        </div>
+        {% endwith %}
+
+        <div class="card-body d-flex flex-column">
+          <h6 class="card-title mb-1">{{ category.name }}</h6>
+
+          <p class="small text-muted mb-3">
+            {{ category.description|truncatechars:80 }}
+          </p>
+
+          <div class="mt-auto">
+            <a
+              href="{{ category.get_absolute_url }}"
+              class="btn btn-primary btn-sm"
+            >
+              View Category
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% endfor %} {% else %}
+    <div class="col-12">
+      <div class="alert alert-info">No categories available.</div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %} {% block extra_js %}
+<style>
+  .category-image-upload {
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .category-image-upload .upload-plus-category {
+    background-color: rgba(255, 255, 255, 0.8) !important;
+    opacity: 0.7;
+    transition: all 0.3s ease;
+  }
+
+  .category-image-upload:hover .upload-plus-category {
+    opacity: 1;
+    transform: scale(1.1);
+    background-color: rgba(255, 255, 255, 0.95) !important;
+  }
+</style>
+
+<script>
+  (function () {
+    const uploadUrl = "{% url 'testapp:product_upload_image' %}";
+
+    let fileInput = document.getElementById("category-image-uploader");
+    if (!fileInput) {
+      fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.accept = "image/*";
+      fileInput.id = "category-image-uploader";
+      fileInput.style.display = "none";
+      document.body.appendChild(fileInput);
+    }
+
+    let activeContainer = null;
+
+    document.addEventListener("click", function (e) {
+      const btn = e.target.closest(".upload-plus-category");
+      if (!btn) return;
+
+      e.preventDefault();
+      const container = btn.closest(".category-image-upload");
+      if (!container) return;
+
+      activeContainer = container;
+      fileInput.value = null;
+      fileInput.click();
+    });
+
+    fileInput.addEventListener("change", async function () {
+      const file = fileInput.files?.[0];
+      if (!file || !activeContainer) return;
+
+      const productId = activeContainer.dataset.productId;
+      if (!productId) {
+        alert("No product associated with this category yet.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("product_id", productId);
+      formData.append("image", file);
+      formData.append("replace", "1");
+
+      const status = activeContainer.querySelector(".upload-status");
+
+      if (status) {
+        status.style.display = "inline-block";
+        status.innerHTML =
+          '<span class="badge bg-warning text-dark">Uploading...</span>';
+      }
+
+      try {
+        const resp = await fetch(uploadUrl, {
+          method: "POST",
+          body: formData,
+          headers: { "X-CSRFToken": getCookie("csrftoken") },
+          credentials: "same-origin",
+        });
+
+        const data = await resp.json();
+        if (data.success && data.image_url) {
+          const img = activeContainer.querySelector("img");
+          if (img) {
+            img.src = data.image_url;
+          }
+
+          if (status)
+            status.innerHTML = '<span class="badge bg-success">Saved</span>';
+          setTimeout(() => {
+            if (status) status.style.display = "none";
+          }, 2000);
+        }
+      } catch (err) {
+        console.error("Upload failed:", err);
+        if (status)
+          status.innerHTML = '<span class="badge bg-danger">Failed</span>';
+      }
+
+      setTimeout(() => {
+        activeContainer = null;
+      }, 1500);
+    });
+  })();
+</script>
+{% endblock %}

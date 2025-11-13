@@ -1,0 +1,70 @@
+{% extends 'testapp/base.html' %}
+{% block title %}About Us - MyStore{% endblock %}
+
+{% block content %}
+<div class="py-5">
+  <div class="bg-white rounded shadow-sm p-4">
+    <h1>About MyStore</h1>
+
+    <p class="lead">
+      We make shopping simple, fast, and joyful. From curated collections to fast
+      shipping, we design our experience for you.
+    </p>
+
+    <div class="row g-4 mt-3">
+      <div class="col-md-6">
+        <h5>Our mission</h5>
+        <p class="text-muted">
+          Deliver high-quality products at fair prices while providing
+          outstanding customer service. We believe in transparency and trust.
+        </p>
+      </div>
+
+      <div class="col-md-6">
+        <h5>Our story</h5>
+        <p class="text-muted">
+          Started by enthusiasts in 2025, MyStore began as a small marketplace
+          with a big idea: make eCommerce human again. Since then we've grown while
+          keeping the customer first.
+        </p>
+      </div>
+    </div>
+
+    <div class="row g-4 mt-3">
+      <div class="col-md-4">
+        <div class="p-3 border rounded">
+          <h6>Fast shipping</h6>
+          <p class="small text-muted">
+            Reliable carriers and tracking for every order.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="p-3 border rounded">
+          <h6>Secure payments</h6>
+          <p class="small text-muted">
+            PCI compliant checkout and multiple payment options.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="p-3 border rounded">
+          <h6>Customer-first</h6>
+          <p class="small text-muted">
+            24/7 support and easy returns.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <h5 class="mt-4">Want to work with us?</h5>
+    <p class="text-muted">
+      We partner with brands, influencers, and creators.
+      Email <a href="mailto:partnerships@mystore.example">partnerships@mystore.example</a>
+      to get started.
+    </p>
+  </div>
+</div>
+{% endblock %}

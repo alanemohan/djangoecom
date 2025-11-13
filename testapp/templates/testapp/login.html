@@ -1,0 +1,86 @@
+{% extends 'testapp/base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+  <div class="col-md-6">
+    <div class="bg-white bg-light rounded p-4 shadow-sm">
+
+      <h3 class="mb-3">Sign in to your account</h3>
+
+      {% if request.GET.registered %}
+      <div class="alert alert-success">
+        Account created successfully. Please sign in.
+      </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if request.GET.next %}
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
+        {% endif %}
+
+        <div class="mb-3">
+          <label class="form-label">Username or Email</label>
+          {{ form.username }}
+          {% if form.username.errors %}
+          <div class="text-danger small">{{ form.username.errors }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3 position-relative">
+          <label class="form-label">Password</label>
+          {{ form.password }}
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary position-absolute"
+            style="right: 8px; top: 34px"
+            id="togglePassword"
+          >
+            Show
+          </button>
+
+          {% if form.password.errors %}
+          <div class="text-danger small">{{ form.password.errors }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3 form-check">
+          {{ form.remember_me }}
+          <label class="form-check-label">Remember me</label>
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="d-flex justify-content-between align-items-center">
+          <button class="btn btn-primary">Sign in</button>
+          <a href="{% url 'testapp:register' %}" class="small">Create an account</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block inline_js %}
+<script>
+document.getElementById("togglePassword")
+  ?.addEventListener("click", function () {
+    const input = document.getElementById("id_password");
+    if (!input) return;
+
+    if (input.type === "password") {
+      input.type = "text";
+      this.textContent = "Hide";
+    } else {
+      input.type = "password";
+      this.textContent = "Show";
+    }
+  });
+</script>
+{% endblock %}

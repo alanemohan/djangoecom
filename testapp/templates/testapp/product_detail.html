@@ -1,0 +1,389 @@
+{% extends 'testapp/base.html' %}
+
+{% block title %}{{ product.name }} - MyStore{% endblock %}
+
+{% block content %}
+
+<div class="row gy-4">
+
+  <!-- LEFT COLUMN: Images & Tabs -->
+  <div class="col-lg-7">
+    <div class="bg-white rounded shadow-sm p-3">
+
+      <!-- MAIN PRODUCT IMAGE -->
+      <div class="mb-3">
+        <div class="rounded main-product-image" style="position: relative">
+
+          {% if product.main_image %}
+          <img
+            id="mainProductImage"
+            src="{{ product.main_image.url }}"
+            alt="{{ product.name }}"
+            class="img-fluid rounded"
+            style="
+              width: 100%;
+              height: 400px;
+              object-fit: contain;
+              background-color: #f1f3f5;
+            "
+          />
+          {% else %}
+          <div
+            class="rounded product-image-upload main-product-image"
+            data-product-id="{{ product.id }}"
+            style="
+              width: 100%;
+              height: 400px;
+              background-color: #f1f3f5;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+          >
+            <button
+              type="button"
+              class="btn btn-light rounded-circle border upload-plus"
+              style="padding: 12px"
+              aria-label="Upload main image for {{ product.name }}"
+            >
+              <i class="bi bi-plus-lg" style="font-size: 24px"></i>
+            </button>
+          </div>
+          {% endif %}
+
+        </div>
+      </div>
+
+      <!-- THUMBNAILS -->
+      <div class="d-flex gap-2 mt-3 overflow-auto" id="productThumbnails">
+        {% for image in product.images.all %}
+        <div
+          class="rounded"
+          style="
+            width: 96px;
+            height: 72px;
+            background-color: #f1f3f5;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+          "
+        >
+          <img
+            src="{{ image.image.url }}"
+            alt="{{ image.alt_text|default:product.name }}"
+            class="img-thumbnail img-fluid product-thumb"
+            style="width: 96px; height: 72px; object-fit: cover; cursor: pointer;"
+            data-image-url="{{ image.image.url }}"
+            data-image-id="{{ image.id }}"
+          />
+        </div>
+        {% empty %}
+        <div class="small text-muted">No additional images.</div>
+        {% endfor %}
+      </div>
+
+    </div>
+
+    <!-- PRODUCT TABS -->
+    <div class="mt-3">
+      <ul class="nav nav-tabs" id="productTab" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="desc-tab" data-bs-toggle="tab" data-bs-target="#desc" type="button" role="tab">
+            Description
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab">
+            Reviews ({{ product.reviews.count }})
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="shipping-tab" data-bs-toggle="tab" data-bs-target="#shipping" type="button" role="tab">
+            Shipping & Returns
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content p-3 bg-white bg-light rounded-bottom">
+
+        <!-- DESCRIPTION TAB -->
+        <div class="tab-pane fade show active" id="desc" role="tabpanel">
+          <h5 class="mb-2">About this item</h5>
+          <p class="text-muted">{{ product.description|linebreaks }}</p>
+        </div>
+
+        <!-- REVIEWS TAB -->
+        <div class="tab-pane fade" id="reviews" role="tabpanel">
+          <div class="mb-3">
+            {% for review in product.reviews.all %}
+            <div class="border-bottom py-2">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <strong>{{ review.user }}</strong>
+                  <small class="text-muted">· {{ review.created_at|date:"M j, Y" }}</small>
+                </div>
+
+                <!-- Stars -->
+                <div>
+                  {% with stars="12345"|make_list %}
+                  {% for i in stars %}
+                    {% if forloop.counter <= review.rating %}
+                    <i class="bi bi-star-fill star-gold"></i>
+                    {% else %}
+                    <i class="bi bi-star text-muted"></i>
+                    {% endif %}
+                  {% endfor %}
+                  {% endwith %}
+                </div>
+              </div>
+
+              <div class="small text-muted mt-1">{{ review.comment }}</div>
+            </div>
+            {% empty %}
+            <div class="text-muted">No reviews yet. Be the first to review this product.</div>
+            {% endfor %}
+          </div>
+
+          {% if user.is_authenticated %}
+          <form method="post" action="{% url 'testapp:product_add_review' product.slug %}">
+            {% csrf_token %}
+            <div class="mb-2">
+              Rate this product:
+              <select name="rating" class="form-select d-inline-block" style="width:120px">
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Very good</option>
+                <option value="3">3 - Good</option>
+                <option value="2">2 - Fair</option>
+                <option value="1">1 - Poor</option>
+              </select>
+            </div>
+
+            <div class="mb-2">
+              <textarea name="comment" class="form-control" rows="3" placeholder="Write your review..."></textarea>
+            </div>
+
+            <button class="btn btn-primary">Submit review</button>
+          </form>
+
+          {% else %}
+          <div class="small">
+            Please <a href="{% url 'testapp:login' %}?next={{ request.path }}">log in</a> to leave a review.
+          </div>
+          {% endif %}
+
+        </div>
+
+        <!-- SHIPPING TAB -->
+        <div class="tab-pane fade" id="shipping" role="tabpanel">
+          <h6>Shipping</h6>
+          <p class="text-muted">Ships within 2–4 business days. Free returns within 30 days.</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: BUY BOX -->
+  <div class="col-lg-5">
+    <div class="bg-white rounded shadow-sm p-4 sticky-top" style="top:96px">
+
+      <h4 class="mb-1">{{ product.name }}</h4>
+
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div>
+          <div class="h4 text-primary fw-bold mb-0">₹{{ product.price }}</div>
+          <div class="small text-muted">SKU: {{ product.sku|default:"—" }}</div>
+        </div>
+
+        <div>
+          <div class="text-muted small">Avg rating</div>
+          <div>
+            {% with rating=product.average_rating|default:"0"|floatformat:"0" %}
+            {% with stars="12345"|make_list %}
+            {% for i in stars %}
+              {% if forloop.counter <= rating %}
+              <i class="bi bi-star-fill star-gold"></i>
+              {% else %}
+              <i class="bi bi-star text-muted"></i>
+              {% endif %}
+            {% endfor %}
+            {% endwith %}
+            {% endwith %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ADD TO CART -->
+      <form
+        method="post"
+        data-ajax-url="{% url 'testapp:cart_add_ajax' %}"
+        class="js-add-to-cart"
+      >
+        {% csrf_token %}
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+        <div class="input-group mb-3">
+          <input type="number" name="quantity" value="1" min="1" class="form-control" style="max-width:120px">
+          <button class="btn btn-primary" type="submit">Add to cart</button>
+        </div>
+      </form>
+
+      <div class="d-flex gap-2 mb-3">
+        <button type="button" class="btn btn-outline-secondary js-toggle-wishlist" data-product-id="{{ product.id }}">
+          <i class="bi bi-heart"></i> Add to wishlist
+        </button>
+
+        <a href="{% url 'testapp:checkout' %}" class="btn btn-secondary">Proceed to checkout</a>
+      </div>
+
+      <hr>
+
+      <!-- SIMILAR PRODUCTS -->
+      <h6>Similar products</h6>
+      <div class="row g-2">
+        {% for p in product.category.products.all %}
+        {% if p.pk != product.pk %}
+        <div class="col-6">
+          <a href="{{ p.get_absolute_url }}" class="d-flex gap-2 align-items-center text-decoration-none text-dark">
+
+            <div
+              class="rounded"
+              style="
+                width: 80px;
+                height: 60px;
+                background-color: #f1f3f5;
+                background-size: cover;
+                background-position: center;
+              "
+            >
+              {% if p.main_image %}
+              <img
+                src="{{ p.main_image.url }}"
+                class="img-fluid rounded"
+                style="width:100%;height:60px;object-fit:cover"
+              >
+              {% else %}
+              <img
+                src="https://picsum.photos/seed/p{{ p.id }}/120/90"
+                class="img-fluid rounded"
+                style="width:100%;height:60px;object-fit:cover"
+              >
+              {% endif %}
+            </div>
+
+            <div>
+              <div class="small fw-bold">{{ p.name|truncatechars:30 }}</div>
+              <div class="small text-muted">₹{{ p.price }}</div>
+            </div>
+
+          </a>
+        </div>
+        {% endif %}
+        {% empty %}
+        <div class="small text-muted">No similar products available.</div>
+        {% endfor %}
+      </div>
+
+      <hr>
+
+      <!-- RECOMMENDED -->
+      <h6>Recommended for you</h6>
+      <div class="small text-muted">Recommendations based on category popularity (demo).</div>
+
+      <div class="mt-2">
+        {% for p in product.category.products.all|slice:":3" %}
+        <a href="{{ p.get_absolute_url }}" class="d-block text-decoration-none mb-1">
+          {{ p.name }} — <span class="text-primary">₹{{ p.price }}</span>
+        </a>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const uploadUrl = "{% url 'testapp:product_upload_image' %}";
+
+  let fileInput = document.getElementById("product-image-uploader");
+  if (!fileInput) {
+    fileInput = document.createElement("input");
+    fileInput.type = "file";
+    fileInput.accept = "image/*";
+    fileInput.id = "product-image-uploader";
+    fileInput.style.display = "none";
+    document.body.appendChild(fileInput);
+  }
+
+  let activeContainer = null;
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest && e.target.closest(".upload-plus");
+    if (!btn) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    const container = btn.closest(".product-image-upload");
+    if (!container) return;
+
+    activeContainer = container;
+    fileInput.value = null;
+    fileInput.click();
+  });
+
+  fileInput.addEventListener("change", async function () {
+    const f = fileInput.files && fileInput.files[0];
+    if (!f || !activeContainer) return;
+
+    const productId = activeContainer.dataset.productId;
+    if (!productId) return;
+
+    const fd = new FormData();
+    fd.append("product_id", productId);
+    fd.append("image", f);
+    fd.append("replace", "1");
+
+    try {
+      const csrftoken =
+        typeof getCookie === "function" ? getCookie("csrftoken") : "";
+
+      const resp = await fetch(uploadUrl, {
+        method: "POST",
+        body: fd,
+        headers: { "X-CSRFToken": csrftoken },
+        credentials: "same-origin",
+      });
+
+      if (!resp.ok) {
+        throw new Error("Upload failed");
+      }
+
+      const json = await resp.json();
+      if (!json.success) throw new Error(json.error || "Upload failed");
+
+      if (json.image_url) {
+        activeContainer.style.backgroundImage = `url(${json.image_url})`;
+
+        const plus = activeContainer.querySelector(".upload-plus");
+        if (plus) plus.style.display = "none";
+
+        if (typeof showSuccessToast === "function")
+          showSuccessToast("Image uploaded");
+      }
+
+    } catch (err) {
+      console.error("Upload error:", err);
+      if (typeof showSuccessToast === "function")
+        showSuccessToast("Image upload failed");
+    } finally {
+      activeContainer = null;
+    }
+  });
+})();
+</script>
+{% endblock %}

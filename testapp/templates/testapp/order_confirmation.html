@@ -1,0 +1,9 @@
+{% extends 'testapp/base.html' %}
+
+{% block title %}Order Confirmation{% endblock %}
+
+{% block content %}
+<h1>Thank you!</h1>
+<p>Your order #{{ order.pk }} has been placed.</p>
+<p>Total: ₹{{ order.total }}</p>
+{% endblock %}
